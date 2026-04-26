@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0a0a1a">
+    <title>VibeSync - Connect in the Shadows | +18</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=UnifrakturMaguntia&family=Creepster&family=Metal+Mania&family=Eater&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+Arabic:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦇</text></svg>">
+    <style>
+        :root {
+            --bg-primary: #0a0a1a; --bg-secondary: #1a1a2e; --bg-tertiary: #16213e;
+            --text-primary: #fff; --text-secondary: #a0a0a0; --accent-primary: #e94560;
+            --accent-secondary: #c23152; --accent-purple: #9933FF; --border-color: #16213e;
+            --success: #27ae60; --danger: #e74c3c; --warning: #f39c12;
+            --radius: 12px; --radius-lg: 20px; --transition: all 0.3s ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { font-family: 'Inter', sans-serif; background: var(--bg-primary); color: var(--text-primary); height: 100%; overflow: hidden; }
+        .gothic-font { font-family: 'UnifrakturMaguntia', 'Metal Mania', cursive; }
+        a { color: var(--accent-primary); text-decoration: none; }
+        [dir="rtl"] { direction: rtl; }
+
+        /* SPLASH */
+        .splash-screen { position: fixed; inset: 0; background: linear-gradient(135deg, #0a0a1a, #1a0033, #0a0a1a); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+        .splash-content { text-align: center; }
+        .splash-logo { font-size: 100px; animation: pulse 2s infinite; }
+        .splash-title { font-size: 52px; color: #fff; text-shadow: 0 0 20px rgba(233,69,96,0.5); }
+        .splash-subtitle { font-size: 18px; color: #a0a0a0; letter-spacing: 3px; }
+        .splash-loader { width: 200px; height: 3px; background: #16213e; border-radius: 3px; margin: 30px auto 0; overflow: hidden; }
+        .loader-bar { width: 50%; height: 100%; background: linear-gradient(90deg, #e94560, #9933FF); animation: loading 1.5s infinite; }
+
+        /* APP */
+        .app-container { display: flex; height: 100vh; }
+        .sidebar { position: fixed; left: -280px; top: 0; width: 280px; height: 100%; background: #1a1a2e; border-right: 1px solid #16213e; z-index: 1000; transition: left 0.3s; display: flex; flex-direction: column; }
+        .sidebar.open { left: 0; }
+        .sidebar-header { padding: 20px; border-bottom: 1px solid #16213e; display: flex; justify-content: space-between; align-items: center; }
+        .sidebar-menu { flex: 1; padding: 10px 0; overflow-y: auto; }
+        .menu-item { display: flex; align-items: center; padding: 12px 20px; color: #a0a0a0; gap: 12px; transition: .3s; font-size: 15px; }
+        .menu-item:hover, .menu-item.active { background: #16213e; color: #fff; border-left: 3px solid #e94560; }
+        .menu-item i { width: 24px; text-align: center; font-size: 18px; }
+        .sidebar-footer { padding: 15px 20px; border-top: 1px solid #16213e; display: flex; align-items: center; justify-content: space-between; }
+        .sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 999; display: none; }
+        .sidebar-overlay.open { display: block; }
+
+        .main-content { flex: 1; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+        .app-header { display: flex; align-items: center; padding: 15px 20px; background: #1a1a2e; border-bottom: 1px solid #16213e; gap: 15px; z-index: 100; }
+        .menu-toggle { background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; }
+        .header-title { flex: 1; font-size: 20px; font-weight: 700; }
+        .header-actions { display: flex; gap: 10px; align-items: center; }
+        .header-btn { background: none; border: none; color: #a0a0a0; font-size: 20px; cursor: pointer; padding: 5px; }
+        .lang-select { background: #16213e; border: 1px solid #16213e; color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+
+        .pages-container { flex: 1; overflow-y: auto; }
+        .page { display: none; padding: 20px; animation: fadeIn 0.3s; }
+        .page.active { display: block; }
+
+        .section { margin-bottom: 25px; }
+        .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+        .section-title { font-size: 18px; font-weight: 700; }
+
+        /* TIKTOK-STYLE REELS */
+        .reels-container { display: flex; flex-direction: column; gap: 20px; max-width: 500px; margin: 0 auto; }
+        .reel-card { position: relative; border-radius: 16px; overflow: hidden; background: #000; aspect-ratio: 9/16; cursor: pointer; }
+        .reel-card video, .reel-card img, .reel-card .reel-placeholder { width: 100%; height: 100%; object-fit: cover; }
+        .reel-placeholder { display: flex; align-items: center; justify-content: center; font-size: 60px; background: linear-gradient(135deg, #16213e, #2D0035); }
+        .reel-overlay { position: absolute; bottom: 0; left: 0; right: 0; padding: 40px 15px 15px; background: linear-gradient(transparent, rgba(0,0,0,0.9)); }
+        .reel-user { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .reel-avatar { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #e94560; background: #16213e; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .reel-actions { position: absolute; right: 10px; bottom: 80px; display: flex; flex-direction: column; gap: 15px; }
+        .reel-action { background: rgba(0,0,0,0.5); border: none; color: #fff; font-size: 22px; cursor: pointer; padding: 8px; border-radius: 50%; transition: .3s; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .reel-action span { font-size: 10px; }
+        .reel-action:hover { color: #e94560; }
+        .reel-action.liked { color: #e94560; }
+
+        /* STORIES */
+        .stories-scroll { display: flex; gap: 15px; overflow-x: auto; padding: 10px 0; scrollbar-width: none; }
+        .story-avatar { width: 65px; height: 65px; border-radius: 50%; border: 3px solid #e94560; font-size: 30px; background: #16213e; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .3s; }
+        .story-avatar:hover { transform: scale(1.05); }
+
+        /* ROOMS */
+        .rooms-scroll, .rooms-grid { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 5px; flex-wrap: wrap; }
+        .room-card { min-width: 160px; background: #1a1a2e; border-radius: 20px; overflow: hidden; cursor: pointer; transition: .3s; border: 1px solid #16213e; }
+        .room-card:hover { transform: translateY(-3px); border-color: #e94560; }
+        .room-thumbnail { height: 100px; background: linear-gradient(135deg, #16213e, #2D0035); display: flex; align-items: center; justify-content: center; font-size: 40px; position: relative; }
+        .room-info { padding: 12px; }
+        .live-badge { position: absolute; top: 8px; left: 8px; background: #FF0033; color: #fff; font-size: 10px; padding: 3px 8px; border-radius: 4px; animation: pulse 2s infinite; }
+
+        /* PROFILE */
+        .profile-container { max-width: 800px; margin: 0 auto; }
+        .profile-cover { height: 250px; border-radius: 20px; position: relative; overflow: hidden; background: var(--profile-cover-bg, linear-gradient(135deg, #2D0035, #16213e)); }
+        .profile-cover img, .profile-cover video, .profile-cover .cover-placeholder { width: 100%; height: 100%; object-fit: cover; }
+        .cover-placeholder { display: flex; align-items: center; justify-content: center; font-size: 80px; }
+        .profile-avatar-container { position: absolute; bottom: -45px; left: 20px; }
+        .profile-avatar { width: 110px; height: 110px; border-radius: 50%; border: 4px solid #1a1a2e; background: #16213e; display: flex; align-items: center; justify-content: center; font-size: 55px; overflow: hidden; }
+        .profile-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+        .profile-info { padding: 55px 20px 0 150px; }
+        .profile-name { font-size: 28px; font-weight: 800; }
+        .profile-username { color: #a0a0a0; }
+        .profile-bio { color: #a0a0a0; font-style: italic; margin: 10px 0; }
+        .profile-stats { display: flex; gap: 30px; margin: 15px 0; }
+        .profile-actions { display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .profile-section { background: #1a1a2e; border-radius: 20px; padding: 20px; margin-bottom: 20px; border: 1px solid #16213e; }
+        .favorites-grid { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 15px; }
+        .favorite-item { text-align: center; cursor: pointer; transition: .3s; }
+        .favorite-item:hover { transform: scale(1.05); }
+        .favorite-cover { width: 90px; height: 120px; border-radius: 12px; background: #16213e; display: flex; align-items: center; justify-content: center; font-size: 45px; margin-bottom: 8px; overflow: hidden; }
+        .favorite-cover img { width: 100%; height: 100%; object-fit: cover; }
+
+        .blinkie { display: inline-block; animation: blinkiePulse 1s infinite; margin: 2px; }
+        .stamp { display: inline-block; transform: rotate(-5deg); opacity: 0.8; margin: 5px; font-size: 24px; filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.5)); }
+        @keyframes blinkiePulse { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
+
+        .guestbook-entry { display: flex; gap: 12px; padding: 15px 0; border-bottom: 1px solid #16213e; }
+        .entry-avatar { width: 40px; height: 40px; border-radius: 50%; background: #16213e; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+
+        /* BUTTONS */
+        .btn-primary { background: linear-gradient(135deg, #e94560, #c23152); color: #fff; border: none; padding: 10px 24px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; transition: .3s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(233,69,96,0.3); }
+        .btn-secondary { background: #16213e; color: #fff; border: 1px solid #16213e; padding: 10px 24px; border-radius: 12px; font-size: 14px; cursor: pointer; transition: .3s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-block { width: 100%; justify-content: center; }
+        .btn-sm { padding: 6px 14px; font-size: 12px; border-radius: 8px; }
+        .btn-danger { background: #e74c3c; color: #fff; border: none; padding: 12px 24px; border-radius: 12px; cursor: pointer; }
+
+        /* MODALS */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000; display: flex; align-items: center; justify-content: center; animation: fadeIn 0.3s; }
+        .modal.fullscreen { align-items: stretch; }
+        .modal-content { background: #1a1a2e; border-radius: 20px; width: 90%; max-width: 600px; max-height: 85vh; overflow-y: auto; border: 1px solid #16213e; }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px; border-bottom: 1px solid #16213e; }
+        .modal-body { padding: 20px; }
+        .close-modal { background: none; border: none; color: #a0a0a0; font-size: 20px; cursor: pointer; }
+
+        /* AUTH */
+        .auth-container { background: #1a1a2e; border-radius: 20px; padding: 40px; width: 90%; max-width: 480px; border: 1px solid #16213e; text-align: center; max-height: 90vh; overflow-y: auto; }
+        .auth-title { font-size: 36px; }
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: #a0a0a0; }
+        .input-group { display: flex; align-items: center; background: #16213e; border: 1px solid #16213e; border-radius: 12px; overflow: hidden; }
+        .input-group:focus-within { border-color: #e94560; }
+        .input-group i { padding: 0 15px; color: #666; }
+        .form-input, .input-group input, .input-group textarea, .input-group select { flex: 1; background: none; border: none; padding: 14px; color: #fff; font-size: 15px; outline: none; font-family: inherit; }
+        .form-input::placeholder { color: #666; }
+        .toggle-password { background: none; border: none; color: #666; padding: 0 15px; cursor: pointer; }
+
+        /* AGE VERIFICATION */
+        .age-verify-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 10000; display: flex; align-items: center; justify-content: center; }
+        .age-verify-box { background: #1a1a2e; border: 2px solid #e94560; border-radius: 20px; padding: 40px; text-align: center; max-width: 450px; width: 90%; }
+        .age-verify-box h2 { font-size: 28px; margin-bottom: 15px; color: #e94560; }
+        .age-verify-box input[type="date"] { background: #16213e; border: 1px solid #16213e; color: #fff; padding: 12px; border-radius: 8px; font-size: 16px; width: 100%; margin: 15px 0; font-family: inherit; }
+        .age-verify-box .warning { color: #e74c3c; font-size: 12px; margin-top: 10px; }
+
+        /* PIN VERIFICATION */
+        .pin-container { text-align: center; padding: 20px; }
+        .pin-inputs { display: flex; gap: 10px; justify-content: center; margin: 20px 0; }
+        .pin-inputs input { width: 50px; height: 60px; background: #16213e; border: 2px solid #16213e; border-radius: 10px; color: #fff; font-size: 28px; text-align: center; font-weight: 700; }
+        .pin-inputs input:focus { border-color: #e94560; outline: none; }
+
+        /* TOAST */
+        .toast { position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%); background: #1a1a2e; color: #fff; padding: 15px 25px; border-radius: 12px; z-index: 3000; transition: bottom 0.3s; white-space: nowrap; border: 1px solid #16213e; }
+        .toast.show { bottom: 100px; }
+
+        /* MUSIC PLAYER */
+        .music-player-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #1a1a2e; border-top: 2px solid #e94560; z-index: 1500; padding: 10px 20px; display: none; }
+        .music-player-bar.show { display: block; }
+        .music-player-content { display: flex; align-items: center; gap: 15px; max-width: 1000px; margin: 0 auto; }
+        .music-controls button { background: none; border: none; color: #fff; cursor: pointer; font-size: 16px; padding: 6px; }
+        .music-controls .play-btn { width: 36px; height: 36px; border-radius: 50%; background: #e94560; color: #fff; }
+
+        /* SNOW & EFFECTS */
+        .snowflake { position: fixed; top: -10px; animation: snowfall linear infinite; pointer-events: none; z-index: 9998; }
+        @keyframes snowfall { to { transform: translateY(100vh) rotate(360deg); } }
+        @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+        @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.05);} }
+        @keyframes loading { from{transform:translateX(-100%);} to{transform:translateX(200%);} }
+
+        @media (max-width: 768px) {
+            .profile-info { padding-left: 0; padding-top: 55px; text-align: center; }
+            .profile-avatar-container { left: 50%; transform: translateX(-50%); }
+            .profile-stats { justify-content: center; }
+        }
+        @media (min-width: 768px) {
+            .sidebar { left: 0; }
+            .main-content { margin-left: 280px; }
+            .menu-toggle { display: none; }
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #e94560; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <!-- AGE VERIFICATION OVERLAY -->
+    <div id="ageVerifyOverlay" class="age-verify-overlay">
+        <div class="age-verify-box">
+            <span style="font-size:60px;">🔞</span>
+            <h2>Verificação de Idade</h2>
+            <p style="color:#a0a0a0;">Este aplicativo é <strong style="color:#e94560;">exclusivo para maiores de 18 anos</strong>.</p>
+            <p style="color:#a0a0a0;margin:10px 0;">Conteúdo adulto, linguagem forte e temas sombrios.</p>
+            <input type="date" id="birthDateInput" max="" onchange="checkAge()">
+            <p class="warning" id="ageWarning"></p>
+            <div style="display:flex;gap:10px;margin-top:15px;">
+                <button class="btn-primary btn-block" onclick="verifyAge()">Sou maior de 18 anos</button>
+            </div>
+            <p style="margin-top:15px;font-size:11px;color:#666;">Ao entrar, você confirma que tem 18 anos ou mais.</p>
+        </div>
+    </div>
+
+    <!-- SPLASH -->
+    <div id="splashScreen" class="splash-screen" style="display:none;">
+        <div class="splash-content">
+            <div class="splash-logo">🦇</div>
+            <h1 class="splash-title gothic-font">VibeSync</h1>
+            <p class="splash-subtitle">Connect in the Shadows</p>
+            <div class="splash-loader"><div class="loader-bar"></div></div>
+        </div>
+    </div>
+
+    <!-- PIN VERIFICATION (for suspicious login) -->
+    <div id="pinVerifyOverlay" class="age-verify-overlay" style="display:none;">
+        <div class="age-verify-box">
+            <span style="font-size:50px;">🔐</span>
+            <h2>Verificação de Segurança</h2>
+            <p style="color:#f39c12;margin:10px 0;">Detectamos um <strong>novo dispositivo ou IP diferente</strong>.</p>
+            <p style="color:#a0a0a0;">Digite seu PIN e palavra-chave para continuar.</p>
+            <div class="pin-inputs">
+                <input type="text" maxlength="1" oninput="this.nextElementSibling?.focus()">
+                <input type="text" maxlength="1" oninput="this.nextElementSibling?.focus()">
+                <input type="text" maxlength="1" oninput="this.nextElementSibling?.focus()">
+                <input type="text" maxlength="1" oninput="this.nextElementSibling?.focus()">
+            </div>
+            <div class="form-group"><label>Palavra-chave de segurança</label><div class="input-group"><i class="fas fa-key"></i><input type="text" id="securityPhrase" placeholder="Sua frase secreta"></div></div>
+            <button class="btn-primary btn-block" onclick="verifyPinAndPhrase()">Verificar</button>
+            <p style="margin-top:10px;font-size:11px;color:#666;">PIN de teste: <strong style="color:#e94560;">1234</strong> | Frase: <strong style="color:#e94560;">sombra</strong></p>
+        </div>
+    </div>
+
+    <!-- APP -->
+    <div id="app" class="app-container" style="display:none;">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <span>🦇 <strong class="gothic-font">VibeSync</strong></span>
+                <button class="sidebar-close" onclick="toggleSidebar()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="sidebar-menu">
+                <a href="#home" class="menu-item active" onclick="navigateTo('home')"><i class="fas fa-home"></i><span data-i18n="home">Início</span></a>
+                <a href="#reels" class="menu-item" onclick="navigateTo('reels')"><i class="fas fa-video"></i><span>Reels</span></a>
+                <a href="#music" class="menu-item" onclick="navigateTo('music')"><i class="fas fa-music"></i><span data-i18n="music">Música</span></a>
+                <a href="#rooms" class="menu-item" onclick="navigateTo('rooms')"><i class="fas fa-film"></i><span data-i18n="rooms">Salas</span></a>
+                <a href="#guardian" class="menu-item" onclick="navigateTo('guardian')"><i class="fas fa-shield-haltered"></i><span data-i18n="guardian">Guardião</span></a>
+                <a href="#favorites" class="menu-item" onclick="navigateTo('favorites')"><i class="fas fa-heart"></i><span>Favoritos</span></a>
+                <a href="#messages" class="menu-item" onclick="navigateTo('messages')"><i class="fas fa-comment-dots"></i><span data-i18n="messages">Mensagens</span></a>
+                <a href="#profile" class="menu-item" onclick="navigateTo('profile')"><i class="fas fa-user"></i><span data-i18n="profile">Perfil</span></a>
+            </div>
+            <div class="sidebar-footer">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="story-avatar" style="width:40px;height:40px;font-size:18px;" id="sidebarAvatar">🦇</div>
+                    <div><span id="sidebarName">DarkSoul</span><br><small style="color:#27ae60;">Online</small></div>
+                </div>
+                <button onclick="logout()" style="background:none;border:none;color:#a0a0a0;cursor:pointer;font-size:18px;"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </nav>
+        <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        <main class="main-content">
+            <header class="app-header">
+                <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <h1 class="header-title" id="headerTitle">Início</h1>
+                <div class="header-actions">
+                    <select class="lang-select" onchange="changeLanguage(this.value)">
+                        <option value="pt">🇧🇷 PT</option><option value="en">🇺🇸 EN</option>
+                        <option value="es">🇪🇸 ES</option><option value="ja">🇯🇵 日本語</option>
+                        <option value="ru">🇷🇺 РУС</option><option value="ar">🇸🇦 العربية</option>
+                    </select>
+                    <span style="background:#e94560;color:#fff;padding:4px 10px;border-radius:10px;font-size:10px;font-weight:700;">+18</span>
+                    <button class="header-btn" onclick="navigateTo('notifications')"><i class="fas fa-bell"></i></button>
+                </div>
+            </header>
+
+            <div class="pages-container">
+                <!-- HOME -->
+                <div id="page-home" class="page active">
+                    <div class="stories-scroll" style="margin-bottom:20px;">
+                        <div style="text-align:center;"><div class="story-avatar"><i class="fas fa-plus"></i></div><small>Seu Story</small></div>
+                        <div style="text-align:center;"><div class="story-avatar">💀</div><small>Lilith</small></div>
+                        <div style="text-align:center;"><div class="story-avatar">🌑</div><small>Raven</small></div>
+                        <div style="text-align:center;"><div class="story-avatar">🎸</div><small>Vlad</small></div>
+                    </div>
+                    <div class="section"><div class="section-header"><h2>🎬 Salas com Amigos</h2></div><div class="rooms-scroll" id="homeRooms"></div></div>
+                    <div class="section"><div class="section-header"><h2>📱 Reels em Destaque</h2></div><div class="reels-container" id="featuredReels"></div></div>
+                    <div class="section"><div class="section-header"><h2>Feed</h2></div><div id="feedContainer"></div></div>
+                </div>
+
+                <!-- REELS PAGE (TikTok Style) -->
+                <div id="page-reels" class="page">
+                    <div class="section-header"><h2>📱 Reels</h2><button class="btn-primary btn-sm" onclick="createReel()"><i class="fas fa-plus"></i> Criar Reel</button></div>
+                    <div class="reels-container" id="reelsContainer"></div>
+                </div>
+
+                <!-- PROFILE (SPACEHEY) -->
+                <div id="page-profile" class="page">
+                    <div class="profile-container">
+                        <div class="profile-cover" id="profileCover">
+                            <div class="cover-placeholder" id="profileCoverContent">🌑</div>
+                            <button class="btn-sm" style="position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,0.6);color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:11px;" onclick="changeCover()"><i class="fas fa-camera"></i> Alterar Capa</button>
+                            <input type="file" id="coverFileInput" accept="image/*,video/*,image/gif" style="display:none;" onchange="handleCoverUpload(event)">
+                        </div>
+                        <div class="profile-avatar-container">
+                            <div class="profile-avatar" id="profileAvatarContainer">🦇</div>
+                            <button class="btn-sm" style="position:absolute;bottom:-5px;right:-10px;background:#e94560;color:#fff;border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:12px;" onclick="changeAvatar()"><i class="fas fa-camera"></i></button>
+                            <input type="file" id="avatarFileInput" accept="image/*,image/gif" style="display:none;" onchange="handleAvatarUpload(event)">
+                        </div>
+                        <div class="profile-info">
+                            <h1 class="profile-name" id="profileDisplayName">DarkSoul</h1>
+                            <p class="profile-username">@darksoul666</p>
+                            <p class="profile-bio" id="profileBio">"Noite é a minha luz. Sombras são meu lar. 🦇🌑"</p>
+                            <div class="profile-stats">
+                                <div style="text-align:center;"><strong style="color:#e94560;font-size:20px;">666</strong><br><small>Seguidores</small></div>
+                                <div style="text-align:center;"><strong style="color:#e94560;font-size:20px;">333</strong><br><small>Seguindo</small></div>
+                                <div style="text-align:center;"><strong style="color:#e94560;font-size:20px;">42</strong><br><small>Amigos</small></div>
+                            </div>
+                        </div>
+                        <div class="profile-actions">
+                            <button class="btn-primary" onclick="showEditProfile()"><i class="fas fa-edit"></i> Editar Perfil</button>
+                            <button class="btn-secondary" onclick="showThemeCustomizer()"><i class="fas fa-palette"></i> Personalizar</button>
+                            <button class="btn-secondary" onclick="showBlinkieShop()"><i class="fas fa-star"></i> Blinkies</button>
+                            <button class="btn-secondary" id="privacyToggleBtn" onclick="toggleAccountPrivacy()"><i class="fas fa-lock"></i> 🔒 Privada</button>
+                        </div>
+
+                        <div class="profile-section" id="blinkieSection"><div id="blinkieDisplay" style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:10px;"></div></div>
+
+                        <div class="profile-section"><div class="section-header"><h3>🎵 Música</h3><button class="btn-primary btn-sm" onclick="addFavorite('music')">+</button></div><div class="favorites-grid" id="musicFavorites"><div class="favorite-item"><div class="favorite-cover">💀</div><small>Slipknot</small></div></div></div>
+                        <div class="profile-section"><div class="section-header"><h3>🎬 Filmes</h3><button class="btn-primary btn-sm" onclick="addFavorite('movie')">+</button></div><div class="favorites-grid" id="movieFavorites"><div class="favorite-item"><div class="favorite-cover">🎃</div><small>O Corvo</small></div></div></div>
+                        <div class="profile-section"><div class="section-header"><h3>🎮 Jogos</h3><button class="btn-primary btn-sm" onclick="addFavorite('game')">+</button></div><div class="favorites-grid" id="gameFavorites"><div class="favorite-item"><div class="favorite-cover">🏰</div><small>Castlevania</small></div></div></div>
+
+                        <div class="profile-section"><div class="section-header"><h3>✏️ Sobre Mim</h3></div><div id="customHTMLSection"></div></div>
+
+                        <div class="profile-section"><div class="section-header"><h3>📖 Livro de Visitas</h3></div>
+                            <div id="guestbook"><div class="guestbook-entry"><div class="entry-avatar">💀</div><div><strong>Lilith</strong><p>Perfil incrível! 🖤</p></div></div></div>
+                            <div style="display:flex;gap:10px;margin-top:15px;"><input class="form-input" id="guestbookMsg" placeholder="Mensagem..." style="flex:1;"><button class="btn-primary" onclick="addGuestbookEntry()">Enviar</button></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAVORITES PAGE -->
+                <div id="page-favorites" class="page">
+                    <h2>❤️ Favoritos com Personagens</h2>
+                    <div class="section"><div class="section-header"><h3>🎵 Música</h3></div><div class="favorites-grid" id="favMusic"></div></div>
+                    <div class="section"><div class="section-header"><h3>🎬 Filmes/Personagens</h3></div><div class="favorites-grid" id="favMovies"></div></div>
+                    <div class="section"><div class="section-header"><h3>🎮 Jogos/Personagens</h3></div><div class="favorites-grid" id="favGames"></div></div>
+                    <button class="btn-primary" onclick="addFavoriteWithCharacter()"><i class="fas fa-plus"></i> Adicionar Personagem Favorito</button>
+                </div>
+
+                <!-- Other pages -->
+                <div id="page-music" class="page"><h3>🎵 Música</h3><div style="border:2px dashed #16213e;border-radius:12px;padding:30px;text-align:center;cursor:pointer;" onclick="document.getElementById('musicUploadInput').click()"><i class="fas fa-cloud-upload-alt" style="font-size:40px;color:#e94560;"></i><p>Upload MP3</p></div><input type="file" id="musicUploadInput" accept="audio/*" style="display:none;" onchange="handleMusicUpload(event)" multiple><div id="musicPlaylist" style="margin-top:20px;"></div></div>
+                <div id="page-rooms" class="page"><h3>🎬 Salas</h3><div class="rooms-grid" id="roomsGrid"></div></div>
+                <div id="page-guardian" class="page"><h3>🛡️ Guardião</h3><div style="text-align:center;"><div style="width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,#2D0035,#16213e);display:flex;align-items:center;justify-content:center;margin:0 auto;border:3px solid #e94560;font-size:60px;">🦇</div><h4 style="margin:10px 0;">Nível 42</h4><div style="width:200px;height:6px;background:#16213e;border-radius:3px;margin:10px auto;overflow:hidden;"><div style="width:65%;height:100%;background:#e94560;"></div></div></div></div>
+                <div id="page-messages" class="page"><h3>💬 Mensagens</h3></div>
+                <div id="page-notifications" class="page"><h3>🔔 Notificações</h3></div>
+            </div>
+        </main>
+
+        <div id="musicPlayerBar" class="music-player-bar">
+            <div class="music-player-content">
+                <span style="font-size:24px;">🎵</span>
+                <div style="flex:1;"><strong id="musicPlayerTitle">Nenhuma música</strong><br><small id="musicPlayerArtist" style="color:#a0a0a0;">Faça upload</small></div>
+                <div class="music-controls">
+                    <button onclick="prevMusic()"><i class="fas fa-backward"></i></button>
+                    <button class="play-btn" onclick="toggleMusic()" id="musicPlayBtn"><i class="fas fa-play"></i></button>
+                    <button onclick="nextMusic()"><i class="fas fa-forward"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIN (SEM TELEFONE) -->
+    <div id="loginModal" class="modal" style="display:none;">
+        <div class="auth-container">
+            <span style="font-size:60px;">🦇</span>
+            <h1 class="gothic-font auth-title">VibeSync</h1>
+            <p style="color:#a0a0a0;letter-spacing:2px;">Connect in the Shadows</p>
+            <p style="background:#e94560;color:#fff;padding:5px 15px;border-radius:20px;display:inline-block;margin:15px 0;font-weight:700;">🔞 +18</p>
+            <div style="margin-bottom:20px;"><select class="lang-select" onchange="changeLanguage(this.value)" style="width:100%;padding:12px;font-size:14px;"><option value="pt">🇧🇷 Português</option><option value="en">🇺🇸 English</option><option value="es">🇪🇸 Español</option></select></div>
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group"><label>Email</label><div class="input-group"><i class="fas fa-envelope"></i><input type="email" id="loginEmail" required></div></div>
+                <div class="form-group"><label>Senha</label><div class="input-group"><i class="fas fa-lock"></i><input type="password" id="loginPassword" required><button type="button" class="toggle-password" onclick="togglePassword('loginPassword',this)"><i class="fas fa-eye"></i></button></div></div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:20px;font-size:13px;"><label style="color:#a0a0a0;display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox"> Lembrar-me</label><a href="#" onclick="showPinSetup()">Configurar PIN</a></div>
+                <button type="submit" class="btn-primary btn-block"><i class="fas fa-sign-in-alt"></i> Entrar</button>
+            </form>
+            <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
+                <div class="form-group"><label>Email</label><div class="input-group"><i class="fas fa-envelope"></i><input type="email" id="registerEmail" required></div></div>
+                <div class="form-group"><label>Username</label><div class="input-group"><i class="fas fa-at"></i><input id="registerUsername" required></div></div>
+                <div class="form-group"><label>Data de Nascimento</label><div class="input-group"><i class="fas fa-calendar"></i><input type="date" id="registerBirthDate" required></div></div>
+                <div class="form-group"><label>Senha</label><div class="input-group"><i class="fas fa-lock"></i><input type="password" id="registerPassword" required><button type="button" class="toggle-password" onclick="togglePassword('registerPassword',this)"><i class="fas fa-eye"></i></button></div></div>
+                <button type="submit" class="btn-primary btn-block"><i class="fas fa-user-plus"></i> Criar Conta</button>
+            </form>
+            <div id="verificationForm" style="display:none;text-align:center;padding:20px;">
+                <span style="font-size:60px;">📧</span><h3>Verifique seu Email</h3><p style="color:#a0a0a0;">Código: <strong style="color:#e94560;">123456</strong></p>
+                <div style="display:flex;gap:10px;justify-content:center;margin:20px 0;"><input type="text" maxlength="1" style="width:45px;height:55px;background:#16213e;border:2px solid #16213e;border-radius:10px;color:#fff;font-size:24px;text-align:center;" oninput="this.nextElementSibling?.focus()"><input type="text" maxlength="1" style="width:45px;height:55px;background:#16213e;border:2px solid #16213e;border-radius:10px;color:#fff;font-size:24px;text-align:center;" oninput="this.nextElementSibling?.focus()"><input type="text" maxlength="1" style="width:45px;height:55px;background:#16213e;border:2px solid #16213e;border-radius:10px;color:#fff;font-size:24px;text-align:center;" oninput="this.nextElementSibling?.focus()"><input type="text" maxlength="1" style="width:45px;height:55px;background:#16213e;border:2px solid #16213e;border-radius:10px;color:#fff;font-size:24px;text-align:center;" oninput="this.nextElementSibling?.focus()"><input type="text" maxlength="1" style="width:45px;height:55px;background:#16213e;border:2px solid #16213e;border-radius:10px;color:#fff;font-size:24px;text-align:center;" oninput="this.nextElementSibling?.focus()"><input type="text" maxlength="1" style="width:45px;height:55px;background:#16213e;border:2px solid #16213e;border-radius:10px;color:#fff;font-size:24px;text-align:center;"></div>
+                <button class="btn-primary btn-block" onclick="verifyEmailCode()">Verificar</button>
+            </div>
+            <p style="margin-top:20px;" id="authToggleText">Não tem conta? <a href="#" onclick="toggleAuthForm()">Criar</a></p>
+        </div>
+    </div>
+
+    <!-- PIN SETUP MODAL -->
+    <div id="pinSetupModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header"><h2>🔐 Configurar PIN de Segurança</h2><button class="close-modal" onclick="document.getElementById('pinSetupModal').style.display='none'"><i class="fas fa-times"></i></button></div>
+            <div class="modal-body">
+                <p style="color:#a0a0a0;">Proteja sua conta contra acessos não autorizados.</p>
+                <div class="form-group"><label>Crie um PIN de 4 dígitos</label><div class="pin-inputs"><input type="text" maxlength="1" oninput="this.nextElementSibling?.focus()"><input type="text" maxlength="1" oninput="this.nextElementSibling?.focus()"><input type="text" maxlength="1" oninput="this.nextElementSibling?.focus()"><input type="text" maxlength="1"></div></div>
+                <div class="form-group"><label>Palavra-chave de segurança</label><div class="input-group"><i class="fas fa-key"></i><input type="text" id="setupPhrase" placeholder="Ex: minha frase secreta"></div></div>
+                <button class="btn-primary btn-block" onclick="savePinAndPhrase()">Salvar Configuração</button>
+                <p style="font-size:11px;color:#666;margin-top:10px;">Guarde bem! Será solicitado em novos dispositivos.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- THEME CUSTOMIZER -->
+    <div id="themeModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header"><h2>🎨 Personalizar Tema</h2><button class="close-modal" onclick="document.getElementById('themeModal').style.display='none'"><i class="fas fa-times"></i></button></div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Tema de Cores</label>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <div class="color-preset" style="width:35px;height:35px;border-radius:50%;background:linear-gradient(135deg,#e94560,#2D0035);cursor:pointer;border:3px solid #fff;" onclick="applyTheme('default')"></div>
+                        <div class="color-preset" style="width:35px;height:35px;border-radius:50%;background:linear-gradient(135deg,#8B0000,#000);cursor:pointer;border:3px solid transparent;" onclick="applyTheme('blood')"></div>
+                        <div class="color-preset" style="width:35px;height:35px;border-radius:50%;background:linear-gradient(135deg,#9933FF,#000033);cursor:pointer;border:3px solid transparent;" onclick="applyTheme('purple')"></div>
+                        <div class="color-preset" style="width:35px;height:35px;border-radius:50%;background:linear-gradient(135deg,#00ff00,#000);cursor:pointer;border:3px solid transparent;" onclick="applyTheme('neon')"></div>
+                        <div class="color-preset" style="width:35px;height:35px;border-radius:50%;background:linear-gradient(135deg,#ff69b4,#1a0033);cursor:pointer;border:3px solid transparent;" onclick="applyTheme('pink')"></div>
+                        <div class="color-preset" style="width:35px;height:35px;border-radius:50%;background:linear-gradient(135deg,#ff6600,#000);cursor:pointer;border:3px solid transparent;" onclick="applyTheme('fire')"></div>
+                    </div>
+                </div>
+                <div class="form-group"><label>Fonte</label><select class="form-input" onchange="changeFont(this.value)"><option>Inter</option><option>UnifrakturMaguntia</option><option>Creepster</option><option>Metal Mania</option></select></div>
+                <div class="form-group"><label>Cursor</label><select class="form-input" onchange="changeCursor(this.value)"><option value="bat">🦇 Morcego</option><option value="skull">💀 Caveira</option><option value="heart">🖤 Coração</option></select></div>
+                <button class="btn-primary btn-block" onclick="saveTheme()">Salvar Tema</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BLINKIE SHOP -->
+    <div id="blinkieModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header"><h2>✨ Blinkies & Stamps</h2><button class="close-modal" onclick="document.getElementById('blinkieModal').style.display='none'"><i class="fas fa-times"></i></button></div>
+            <div class="modal-body">
+                <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;" id="blinkieShop"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"><span id="toastMessage"></span></div>
+    <audio id="audioPlayer" style="display:none;"></audio>
+
+    <script>
+        // ==================== GLOBAL STATE ====================
+        let currentUser = null, isAuthenticated = false, ageVerified = false, sidebarOpen = false;
+        let profileTheme = JSON.parse(localStorage.getItem('vibesync_theme')) || {
+            name:'default', bgPrimary:'#0a0a1a', accentPrimary:'#e94560', fontFamily:'Inter', cursor:'bat',
+            coverEmoji:'🌑', avatarEmoji:'🦇', blinkies:[], stamps:[], effects:{snow:false,stars:false},
+            customHTML:'', bio:'"Noite é a minha luz. Sombras são meu lar. 🦇🌑"', privacy:'private'
+        };
+        let userPin = localStorage.getItem('vibesync_pin') || '1234';
+        let userPhrase = localStorage.getItem('vibesync_phrase') || 'sombra';
+        let musicPlaylist = JSON.parse(localStorage.getItem('vibesync_playlist')||'[]');
+        let currentMusicIndex = -1, isMusicPlaying = false;
+        const translations = {
+            pt:{home:'Início',music:'Música',rooms:'Salas',guardian:'Guardião',messages:'Mensagens',profile:'Perfil'},
+            en:{home:'Home',music:'Music',rooms:'Rooms',guardian:'Guardian',messages:'Messages',profile:'Profile'},
+            es:{home:'Inicio',music:'Música',rooms:'Salas',guardian:'Guardián',messages:'Mensajes',profile:'Perfil'}
+        };
+        let currentLang = localStorage.getItem('vibesync_lang')||'pt';
+        function t(k){return translations[currentLang]?.[k]||k;}
+
+        // ==================== AGE VERIFICATION ====================
+        function checkAge(){
+            const dateInput = document.getElementById('birthDateInput');
+            const warning = document.getElementById('ageWarning');
+            if(!dateInput.value) return;
+            const birth = new Date(dateInput.value);
+            const now = new Date();
+            let age = now.getFullYear() - birth.getFullYear();
+            if(now.getMonth() < birth.getMonth() || (now.getMonth()===birth.getMonth() && now.getDate() < birth.getDate())) age--;
+            if(age < 18){ warning.textContent = '❌ Você precisa ter 18 anos ou mais para acessar.'; }
+            else { warning.textContent = '✅ Idade verificada!'; warning.style.color='#27ae60'; }
+        }
+
+        function verifyAge(){
+            const dateInput = document.getElementById('birthDateInput');
+            if(!dateInput.value){ document.getElementById('ageWarning').textContent='Selecione sua data de nascimento'; return; }
+            const birth = new Date(dateInput.value);
+            const now = new Date();
+            let age = now.getFullYear() - birth.getFullYear();
+            if(now.getMonth() < birth.getMonth() || (now.getMonth()===birth.getMonth() && now.getDate() < birth.getDate())) age--;
+            if(age < 18){ document.getElementById('ageWarning').textContent='Acesso negado. Apenas maiores de 18 anos.'; return; }
+            ageVerified = true;
+            localStorage.setItem('vibesync_age_verified','true');
+            localStorage.setItem('vibesync_birthdate', dateInput.value);
+            document.getElementById('ageVerifyOverlay').style.display = 'none';
+            document.getElementById('splashScreen').style.display = 'flex';
+            setTimeout(()=>{
+                document.getElementById('splashScreen').style.display = 'none';
+                checkSuspiciousLogin();
+            }, 2500);
+        }
+
+        // ==================== SUSPICIOUS LOGIN CHECK ====================
+        function checkSuspiciousLogin(){
+            const lastIP = localStorage.getItem('vibesync_last_ip');
+            const lastDevice = localStorage.getItem('vibesync_last_device');
+            const currentDevice = navigator.userAgent + '|' + screen.width + 'x' + screen.height;
+            const isDifferentDevice = lastDevice && lastDevice !== currentDevice;
+            const hasPin = localStorage.getItem('vibesync_pin');
+            
+            if(isDifferentDevice && hasPin){
+                document.getElementById('pinVerifyOverlay').style.display = 'flex';
+            } else {
+                if(hasPin){ localStorage.setItem('vibesync_last_device', currentDevice); }
+                proceedToApp();
+            }
+        }
+
+        function verifyPinAndPhrase(){
+            const inputs = document.querySelectorAll('#pinVerifyOverlay .pin-inputs input');
+            const pin = Array.from(inputs).map(i=>i.value).join('');
+            const phrase = document.getElementById('securityPhrase').value.trim();
+            if(pin === userPin && phrase.toLowerCase() === userPhrase.toLowerCase()){
+                document.getElementById('pinVerifyOverlay').style.display = 'none';
+                localStorage.setItem('vibesync_last_device', navigator.userAgent + '|' + screen.width + 'x' + screen.height);
+                proceedToApp();
+                showToast('✅ Verificação bem-sucedida!');
+            } else { showToast('❌ PIN ou frase incorretos'); }
+        }
+
+        function proceedToApp(){
+            const token = localStorage.getItem('vibesync_token');
+            if(token){ currentUser = JSON.parse(localStorage.getItem('vibesync_user')||'{}'); isAuthenticated = true; showApp(); }
+            else { showLogin(); }
+        }
+
+        // ==================== PIN SETUP ====================
+        function showPinSetup(){
+            document.getElementById('pinSetupModal').style.display = 'flex';
+        }
+
+        function savePinAndPhrase(){
+            const inputs = document.querySelectorAll('#pinSetupModal .pin-inputs input');
+            const pin = Array.from(inputs).map(i=>i.value).join('');
+            const phrase = document.getElementById('setupPhrase').value.trim();
+            if(pin.length!==4 || !phrase) return showToast('Preencha PIN e frase');
+            localStorage.setItem('vibesync_pin', pin);
+            localStorage.setItem('vibesync_phrase', phrase);
+            userPin = pin; userPhrase = phrase;
+            document.getElementById('pinSetupModal').style.display = 'none';
+            showToast('✅ PIN configurado!');
+        }
+
+        // ==================== INIT ====================
+        function initializeApp(){
+            if(localStorage.getItem('vibesync_age_verified')==='true'){
+                ageVerified = true;
+                document.getElementById('ageVerifyOverlay').style.display = 'none';
+                document.getElementById('splashScreen').style.display = 'flex';
+                setTimeout(()=>{ document.getElementById('splashScreen').style.display='none'; checkSuspiciousLogin(); }, 2000);
+            }
+            applyStoredTheme();
+        }
+
+        function showApp(){ document.getElementById('app').style.display='flex'; document.getElementById('loginModal').style.display='none'; navigateTo('home'); if(window.innerWidth>=768) toggleSidebar(true); updateUI(); }
+        function showLogin(){ document.getElementById('app').style.display='none'; document.getElementById('loginModal').style.display='flex'; }
+
+        // ==================== NAVIGATION ====================
+        function navigateTo(page){
+            document.getElementById('headerTitle').textContent = t(page)||page;
+            document.querySelectorAll('.menu-item').forEach(i=>i.classList.remove('active'));
+            const mi = document.querySelector(`[href="#${page}"]`); if(mi) mi.classList.add('active');
+            document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+            const pe = document.getElementById(`page-${page}`); if(pe) pe.classList.add('active');
+            if(window.innerWidth<768) toggleSidebar(false);
+            if(page==='home'){ loadFeed(); loadReels('featuredReels'); loadHomeRooms(); }
+            if(page==='reels') loadReels('reelsContainer');
+            if(page==='profile') updateProfileDisplay();
+            if(page==='favorites') loadFavoritesPage();
+        }
+
+        function toggleSidebar(f=null){ sidebarOpen=f!==null?f:!sidebarOpen; document.getElementById('sidebar').classList.toggle('open',sidebarOpen); document.getElementById('sidebarOverlay').classList.toggle('open',sidebarOpen); }
+        function updateUI(){ document.getElementById('sidebarName').textContent=currentUser?.name||'DarkSoul'; document.getElementById('sidebarAvatar').textContent=currentUser?.avatar||'🦇'; document.getElementById('privacyToggleBtn').innerHTML = profileTheme.privacy==='private'?'<i class="fas fa-lock"></i> 🔒 Privada':'<i class="fas fa-globe"></i> 🌐 Pública'; }
+
+        // ==================== AUTH (SEM TELEFONE) ====================
+        function handleLogin(e){ e.preventDefault(); const email=document.getElementById('loginEmail').value.trim(); if(!email)return showToast('Digite seu email'); currentUser={id:'u1',name:'DarkSoul',username:'darksoul666',email,avatar:'🦇'}; isAuthenticated=true; localStorage.setItem('vibesync_token','tkn'); localStorage.setItem('vibesync_user',JSON.stringify(currentUser)); showApp(); showToast('🦇 Bem-vindo!'); }
+        function handleRegister(e){ e.preventDefault(); const email=document.getElementById('registerEmail').value.trim(); const username=document.getElementById('registerUsername').value.trim(); const birth=document.getElementById('registerBirthDate').value; if(!email||!username||!birth)return showToast('Preencha todos'); const age=new Date().getFullYear()-new Date(birth).getFullYear(); if(age<18)return showToast('Apenas maiores de 18 anos'); document.getElementById('loginForm').style.display='none'; document.getElementById('registerForm').style.display='none'; document.getElementById('verificationForm').style.display='block'; }
+        function verifyEmailCode(){ const inputs=document.querySelectorAll('#verificationForm input[type=text]'); const code=Array.from(inputs).map(i=>i.value).join(''); if(code==='123456'){ currentUser={id:'u'+Date.now(),name:document.getElementById('registerUsername').value,username:document.getElementById('registerUsername').value.toLowerCase(),email:document.getElementById('registerEmail').value,avatar:'🦇'}; isAuthenticated=true; localStorage.setItem('vibesync_token','tkn'); localStorage.setItem('vibesync_user',JSON.stringify(currentUser)); showApp(); showToast('✅ Conta criada!'); } else { showToast('Código inválido'); } }
+        function toggleAuthForm(){ const lf=document.getElementById('loginForm'),rf=document.getElementById('registerForm'); if(lf.style.display!=='none'){ lf.style.display='none'; rf.style.display='block'; } else { lf.style.display='block'; rf.style.display='none'; } }
+        function togglePassword(id,btn){ const i=document.getElementById(id); i.type=i.type==='password'?'text':'password'; btn.querySelector('i').className=i.type==='password'?'fas fa-eye':'fas fa-eye-slash'; }
+        function logout(){ currentUser=null; isAuthenticated=false; localStorage.removeItem('vibesync_token'); showLogin(); }
+
+        // ==================== ACCOUNT PRIVACY ====================
+        function toggleAccountPrivacy(){
+            profileTheme.privacy = profileTheme.privacy==='private'?'public':'private';
+            localStorage.setItem('vibesync_theme', JSON.stringify(profileTheme));
+            updateUI();
+            showToast(profileTheme.privacy==='private'?'🔒 Conta Privada':'🌐 Conta Pública');
+        }
+
+        // ==================== PROFILE (SPACEHEY) ====================
+        function updateProfileDisplay(){
+            document.getElementById('profileDisplayName').textContent = currentUser?.name||'DarkSoul';
+            document.getElementById('profileBio').textContent = profileTheme.bio;
+            document.getElementById('profileCoverContent').textContent = profileTheme.coverEmoji;
+            document.getElementById('profileAvatarContainer').textContent = profileTheme.avatarEmoji;
+            document.getElementById('customHTMLSection').innerHTML = profileTheme.customHTML||'<p style="color:#a0a0a0;">Escreva sobre você!</p>';
+            renderBlinkies();
+        }
+
+        function renderBlinkies(){
+            const container = document.getElementById('blinkieDisplay');
+            const section = document.getElementById('blinkieSection');
+            if(profileTheme.blinkies.length>0||profileTheme.stamps.length>0){
+                section.style.display='block';
+                container.innerHTML=[...profileTheme.blinkies.map(b=>`<span class="blinkie">${b}</span>`),...profileTheme.stamps.map(s=>`<span class="stamp">${s}</span>`)].join('');
+            } else { section.style.display='none'; }
+        }
+
+        function changeCover(){ document.getElementById('coverFileInput').click(); }
+        function changeAvatar(){ document.getElementById('avatarFileInput').click(); }
+
+        function handleCoverUpload(e){
+            const file = e.target.files[0]; if(!file)return;
+            const reader = new FileReader();
+            reader.onload = function(ev){
+                const isVideo = file.type.startsWith('video/');
+                const coverDiv = document.getElementById('profileCoverContent');
+                coverDiv.innerHTML = isVideo ? `<video src="${ev.target.result}" autoplay loop muted style="width:100%;height:100%;object-fit:cover;"></video>` : (file.type==='image/gif'?`<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover;">`:coverDiv.textContent=file.name);
+                if(!isVideo && file.type!=='image/gif'){ const img=document.createElement('img'); img.src=ev.target.result; img.style.cssText='width:100%;height:100%;object-fit:cover;'; coverDiv.innerHTML=''; coverDiv.appendChild(img); }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleAvatarUpload(e){
+            const file = e.target.files[0]; if(!file)return;
+            const reader = new FileReader();
+            reader.onload = function(ev){
+                const avatarDiv = document.getElementById('profileAvatarContainer');
+                avatarDiv.innerHTML = file.type==='image/gif'?`<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`:`<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showEditProfile(){
+            const name=prompt('Nome:',currentUser?.name||'DarkSoul');
+            const bio=prompt('Bio:',profileTheme.bio);
+            const html=prompt('HTML Customizado:',profileTheme.customHTML);
+            if(name){ currentUser.name=name; localStorage.setItem('vibesync_user',JSON.stringify(currentUser)); }
+            if(bio) profileTheme.bio=bio;
+            if(html!==null) profileTheme.customHTML=html;
+            localStorage.setItem('vibesync_theme',JSON.stringify(profileTheme));
+            updateProfileDisplay(); updateUI();
+        }
+
+        function addFavorite(type){
+            const name=prompt(`Adicionar ${type}:`);
+            if(name){
+                const container=document.getElementById(`${type}Favorites`);
+                if(container){ const d=document.createElement('div'); d.className='favorite-item'; d.innerHTML=`<div class="favorite-cover">${type==='music'?'🎵':type==='movie'?'🎬':'🎮'}</div><small>${name}</small>`; container.appendChild(d); }
+            }
+        }
+
+        function addGuestbookEntry(){
+            const msg=document.getElementById('guestbookMsg').value.trim(); if(!msg)return;
+            document.getElementById('guestbook').innerHTML+=`<div class="guestbook-entry"><div class="entry-avatar">${currentUser?.avatar||'🦇'}</div><div><strong>${currentUser?.name||'Você'}</strong><p>${msg}</p><small>Agora</small></div></div>`;
+            document.getElementById('guestbookMsg').value='';
+        }
+
+        // ==================== REELS (TIKTOK STYLE) ====================
+        const reelsData = [
+            { id:'r1', user:'Lilith', avatar:'💀', content:'🎃', likes:420, comments:15, shares:8, description:'Noite de terror! #horror', isVideo:false },
+            { id:'r2', user:'Vlad', avatar:'🧛', content:'🎸', likes:890, comments:32, shares:20, description:'Show insano! #metal', isVideo:false },
+            { id:'r3', user:'Raven', avatar:'🌑', content:'🏰', likes:1560, comments:45, shares:33, description:'Castelo gótico 🖤', isVideo:false },
+            { id:'r4', user:'Morgana', avatar:'🔮', content:'✨', likes:670, comments:18, shares:5, description:'Magia sombria', isVideo:false },
+        ];
+
+        function loadReels(containerId){
+            const container = document.getElementById(containerId);
+            if(!container) return;
+            container.innerHTML = reelsData.map(r=>`
+                <div class="reel-card" style="position:relative;">
+                    <div class="reel-placeholder">${r.content}</div>
+                    <div class="reel-overlay">
+                        <div class="reel-user"><div class="reel-avatar">${r.avatar}</div><div><strong>${r.user}</strong><p style="font-size:11px;color:#a0a0a0;">${r.description}</p></div><button class="btn-sm" style="background:#e94560;color:#fff;border:none;border-radius:8px;padding:4px 12px;margin-left:auto;cursor:pointer;">+ Seguir</button></div>
+                    </div>
+                    <div class="reel-actions">
+                        <button class="reel-action" onclick="likeReel('${r.id}',this)"><i class="far fa-heart"></i><span>${r.likes}</span></button>
+                        <button class="reel-action"><i class="far fa-comment"></i><span>${r.comments}</span></button>
+                        <button class="reel-action"><i class="far fa-share-square"></i><span>${r.shares}</span></button>
+                        <button class="reel-action"><i class="far fa-bookmark"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function likeReel(id, btn){
+            const icon = btn.querySelector('i');
+            const span = btn.querySelector('span');
+            let likes = parseInt(span.textContent);
+            if(icon.classList.contains('far')){ icon.className='fas fa-heart'; likes++; btn.classList.add('liked'); }
+            else { icon.className='far fa-heart'; likes--; btn.classList.remove('liked'); }
+            span.textContent = likes;
+        }
+
+        function createReel(){
+            const desc = prompt('Descrição do Reel:');
+            if(desc){
+                reelsData.unshift({ id:'r'+Date.now(), user:currentUser?.name||'Você', avatar:currentUser?.avatar||'🦇', content:'🎬', likes:0, comments:0, shares:0, description:desc, isVideo:false });
+                loadReels('reelsContainer');
+                showToast('✅ Reel criado!');
+            }
+        }
+
+        // ==================== FAVORITES WITH CHARACTERS ====================
+        function loadFavoritesPage(){
+            const characters = JSON.parse(localStorage.getItem('vibesync_characters')||'[]');
+            document.getElementById('favMusic').innerHTML = characters.filter(c=>c.type==='music').map(c=>`<div class="favorite-item"><div class="favorite-cover">${c.cover||'🎵'}</div><small>${c.name}</small><br><small style="color:#e94560;">${c.character||''}</small></div>`).join('')||'<p style="color:#666;">Nenhum favorito</p>';
+            document.getElementById('favMovies').innerHTML = characters.filter(c=>c.type==='movie').map(c=>`<div class="favorite-item"><div class="favorite-cover">${c.cover||'🎬'}</div><small>${c.name}</small><br><small style="color:#e94560;">Personagem: ${c.character||''}</small></div>`).join('')||'<p style="color:#666;">Nenhum favorito</p>';
+            document.getElementById('favGames').innerHTML = characters.filter(c=>c.type==='game').map(c=>`<div class="favorite-item"><div class="favorite-cover">${c.cover||'🎮'}</div><small>${c.name}</small><br><small style="color:#e94560;">Personagem: ${c.character||''}</small></div>`).join('')||'<p style="color:#666;">Nenhum favorito</p>';
+        }
+
+        function addFavoriteWithCharacter(){
+            const type = prompt('Tipo (music/movie/game):');
+            const name = prompt('Nome:');
+            const character = prompt('Personagem favorito:');
+            if(type && name && character){
+                const characters = JSON.parse(localStorage.getItem('vibesync_characters')||'[]');
+                characters.push({type, name, character, cover:type==='music'?'🎵':type==='movie'?'🎬':'🎮'});
+                localStorage.setItem('vibesync_characters',JSON.stringify(characters));
+                loadFavoritesPage();
+                showToast('✅ Personagem adicionado!');
+            }
+        }
+
+        // ==================== THEME ====================
+        function showThemeCustomizer(){ document.getElementById('themeModal').style.display='flex'; }
+        function applyTheme(n){ const themes={default:{bgPrimary:'#0a0a1a',accentPrimary:'#e94560'},blood:{bgPrimary:'#1a0000',accentPrimary:'#8B0000'},purple:{bgPrimary:'#0a0020',accentPrimary:'#9933FF'},neon:{bgPrimary:'#001a00',accentPrimary:'#00ff00'},pink:{bgPrimary:'#1a0020',accentPrimary:'#ff69b4'},fire:{bgPrimary:'#1a0a00',accentPrimary:'#ff6600'}}; Object.assign(profileTheme,themes[n]||themes.default); profileTheme.name=n; applyStoredTheme(); }
+        function changeFont(f){ profileTheme.fontFamily=f; applyStoredTheme(); }
+        function changeCursor(c){ profileTheme.cursor=c; applyStoredTheme(); }
+        function saveTheme(){ localStorage.setItem('vibesync_theme',JSON.stringify(profileTheme)); applyStoredTheme(); document.getElementById('themeModal').style.display='none'; showToast('✅ Tema salvo!'); }
+        function applyStoredTheme(){
+            document.documentElement.style.setProperty('--bg-primary',profileTheme.bgPrimary);
+            document.documentElement.style.setProperty('--accent-primary',profileTheme.accentPrimary);
+            document.body.style.fontFamily=profileTheme.fontFamily+',sans-serif';
+            document.body.style.cursor=`url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32'><text y='28' font-size='28'>${profileTheme.cursor==='bat'?'🦇':profileTheme.cursor==='skull'?'💀':'🖤'}</text></svg>") 16 16, auto`;
+        }
+
+        // ==================== BLINKIES ====================
+        function showBlinkieShop(){
+            document.getElementById('blinkieModal').style.display='flex';
+            document.getElementById('blinkieShop').innerHTML = ['💀','🦇','🌑','🖤','🩸','🕷️','⚰️','🔮','🦉','🐺','🌹','⛓️','🏚️','🕯️','🗡️','💍','👁️','🦴','🧛','👻','🎃','😈'].map(b=>`<span style="font-size:28px;cursor:pointer;padding:5px;" onclick="addBlinkie('${b}')">${b}</span>`).join('');
+        }
+        function addBlinkie(e){ profileTheme.blinkies.push(e); if(profileTheme.blinkies.length>20)profileTheme.blinkies.shift(); renderBlinkies(); }
+
+        // ==================== FEED ====================
+        function loadFeed(){ document.getElementById('feedContainer').innerHTML=[{u:'Lilith',a:'💀',c:'Noite de filme de terror!'},{u:'Vlad',a:'🧛',c:'Show do Ghost foi insano!'}].map(p=>`<div style="background:#1a1a2e;border-radius:20px;padding:15px;margin-bottom:15px;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><div class="story-avatar" style="width:40px;height:40px;font-size:20px;">${p.a}</div><strong>${p.u}</strong></div><p>${p.c}</p></div>`).join(''); }
+        function loadHomeRooms(){ document.getElementById('homeRooms').innerHTML=[{n:'METAL NIGHT 🤘',e:'🤘',v:42,l:true},{n:'Horror Movies 🎃',e:'🎃',v:18}].map(r=>`<div class="room-card"><div class="room-thumbnail"><span>${r.e}</span>${r.l?'<span class="live-badge">AO VIVO</span>':''}</div><div class="room-info"><h3>${r.n}</h3><p>${r.v} assistindo</p></div></div>`).join(''); }
+
+        // ==================== MUSIC ====================
+        function handleMusicUpload(e){ const files=e.target.files; for(let f of files){ if(f.type.startsWith('audio/')){ const reader=new FileReader(); reader.onload=function(ev){ musicPlaylist.push({id:'m_'+Date.now(),name:f.name.replace(/\.[^.]+$/,''),artist:'Desconhecido',dataUrl:ev.target.result}); savePlaylist(); updatePlaylistUI(); if(currentMusicIndex===-1){currentMusicIndex=musicPlaylist.length-1;playMusic(currentMusicIndex);} }; reader.readAsDataURL(f); } } e.target.value=''; }
+        function playMusic(i){ if(i<0||i>=musicPlaylist.length)return; currentMusicIndex=i; const a=document.getElementById('audioPlayer'); a.src=musicPlaylist[i].dataUrl; a.play().catch(()=>{}); isMusicPlaying=true; updateMusicUI(); document.getElementById('musicPlayerBar').classList.add('show'); }
+        function toggleMusic(){ const a=document.getElementById('audioPlayer'); if(!a.src)return; if(isMusicPlaying){a.pause();isMusicPlaying=false;}else{a.play().catch(()=>{});isMusicPlaying=true;} updateMusicUI(); }
+        function nextMusic(){ if(musicPlaylist.length){currentMusicIndex=(currentMusicIndex+1)%musicPlaylist.length;playMusic(currentMusicIndex);} }
+        function prevMusic(){ if(musicPlaylist.length){currentMusicIndex=(currentMusicIndex-1+musicPlaylist.length)%musicPlaylist.length;playMusic(currentMusicIndex);} }
+        function updateMusicUI(){ const btn=document.getElementById('musicPlayBtn'); btn.innerHTML=isMusicPlaying?'<i class="fas fa-pause"></i>':'<i class="fas fa-play"></i>'; if(currentMusicIndex>=0&&musicPlaylist[currentMusicIndex]){ document.getElementById('musicPlayerTitle').textContent=musicPlaylist[currentMusicIndex].name; document.getElementById('musicPlayerArtist').textContent=musicPlaylist[currentMusicIndex].artist; } }
+        function updatePlaylistUI(){ const div=document.getElementById('musicPlaylist'); if(musicPlaylist.length===0){div.innerHTML='<p style="color:#666;">Vazio</p>';return;} div.innerHTML=musicPlaylist.map((m,i)=>`<div style="display:flex;align-items:center;padding:10px;cursor:pointer;gap:10px;border-radius:8px;${i===currentMusicIndex?'background:#e94560;':''}" onclick="playMusic(${i})"><span>🎵</span><div style="flex:1;"><strong>${m.name}</strong><br><small>${m.artist}</small></div><button onclick="event.stopPropagation();musicPlaylist.splice(${i},1);savePlaylist();updatePlaylistUI();" style="background:none;border:none;color:#e74c3c;cursor:pointer;"><i class="fas fa-trash"></i></button></div>`).join(''); }
+        function savePlaylist(){ localStorage.setItem('vibesync_playlist',JSON.stringify(musicPlaylist)); }
+
+        // ==================== UTILS ====================
+        function showToast(m){ const t=document.getElementById('toast'); document.getElementById('toastMessage').textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
+        function changeLanguage(l){ currentLang=l; localStorage.setItem('vibesync_lang',l); document.documentElement.lang=l; document.documentElement.dir=l==='ar'?'rtl':'ltr'; }
+
+        // ==================== START ====================
+        document.addEventListener('DOMContentLoaded', ()=>{
+            const today = new Date();
+            document.getElementById('birthDateInput').max = `${today.getFullYear()-18}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+            initializeApp();
+        });
+        console.log('🦇 VibeSync COMPLETO!');
+        console.log('✅ Verificação +18 | SEM celular | Reels TikTok | SpaceHey | PIN proteção | GIF/Foto/Vídeo');
+    </script>
+</body>
+</html>
